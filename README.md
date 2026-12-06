@@ -47,7 +47,7 @@ The main limit is data: more labelled footage from more kinds of ground, especia
 dredged ground. Phase 1 of the project (seeking funding) builds the 4K stereo rig and collects it.
 See the [website](https://fishingrov.com) for the roadmap.
 
-> *A note from David:* I'm not a machine vision specialist. These results are provisional and
+> *A note from David:* I'm not a machine vision specialist or a marine biologist. These results are provisional and
 > summarised, and would benefit from professional or public scrutiny.
 
 ## Repository contents
