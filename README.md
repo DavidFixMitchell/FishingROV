@@ -21,17 +21,17 @@ A two-stage pipeline looks at seabed survey images:
 
 Models propose and people decide: no label is accepted without a person checking it.
 
-The same models are tuned for three jobs:
+There are three pipelines, each with its own models and settings for its job:
 
 | Pipeline | Tuned for | Status |
 |---|---|---|
 | Pseudo-labelling of new footage | Recall (miss as few scallops as possible); people confirm or correct every proposal | Built, waiting for new footage |
 | Edge, on the vehicle | Small INT8 models on a low-cost Rockchip board | First high-speed INT8 models run on a Luckfox Aura (RV1126B) test board. Speed and accuracy need tuning on the real rig |
-| Stock assessment | F1 (balance of finding scallops and avoiding false alarms) | A possible future use only. It would need a properly validated, frozen model |
+| Stock assessment | F1 (balance of finding scallops and avoiding false alarms) | A possible future use, not a primary goal of the project, but it could help advance the field. It would need a properly validated, frozen model |
 
 ## Progress so far
 
-- **Detection score (F1): about half** on held-out test images, empty seabed included, with plenty
+- **Detection score (F1): about 50%** on held-out test images, empty seabed included, with plenty
   of room to improve. Test frames come from different survey stations from the training frames.
   An earlier version of our public material showed higher scores measured only on frames containing
   scallops, or on a random frame split that leaks near-identical video frames between training and

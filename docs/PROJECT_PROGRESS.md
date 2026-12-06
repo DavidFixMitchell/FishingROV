@@ -32,7 +32,7 @@ scallops.
 
 Later work (September to November 2026) moved to a D-FINE + SwinV2 cascade, station-disjoint
 evaluation with empty seabed counted, and human review of labels. FishingROV's current summary is a
-detection score (F1) of about half on held-out test images, with plenty of room to improve; see
+detection score (F1) of about 50% on held-out test images, with plenty of room to improve; see
 [fishingrov.com](https://fishingrov.com).
 
 ## Edge Deployment On Luckfox Aura

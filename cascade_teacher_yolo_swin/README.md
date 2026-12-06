@@ -193,7 +193,7 @@ If class balance or operating point differs, update:
 
 This card no longer quotes scores. The figures it used to show were measured on a held-out set with
 too few empty-seabed frames, which flatters precision, so they are withdrawn. FishingROV's current
-summary is on the website: a detection score (F1) of about half on held-out test images, empty
+summary is on the website: a detection score (F1) of about 50% on held-out test images, empty
 seabed included. See [fishingrov.com](https://fishingrov.com). Treat any
 output of this bundle as a proposal for a person to check.
 

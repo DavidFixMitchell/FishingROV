@@ -6,7 +6,7 @@ credentials, and large artifact locations.
 
 This page lists what was tried, not how well it scored. Exact scores are withdrawn from
 public material while results are rechecked; FishingROV's current summary (a detection score of
-about half on held-out test images, empty seabed included) is on
+about 50% on held-out test images, empty seabed included) is on
 [fishingrov.com](https://fishingrov.com).
 
 > **Lesson on data leakage.** Early runs scored much higher using a *random frame split* of
