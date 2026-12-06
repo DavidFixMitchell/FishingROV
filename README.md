@@ -1,74 +1,102 @@
 # FishingROV
-Ultimate project goal is to see selective king scallop harvesting become an economic reality, offering an alternative to scallop dredge gear.
 
-Open-source experiments for detecting scallops in underwater video using public
-survey imagery, YOLO-style object detection, and low-cost edge deployment.
+**Open-source seabed vision for Scotland's scallop grounds.**
 
-The immediate goal is to get more data, particularly images containing king scallops. Pseudo-label and retrain detectors.
+FishingROV is building a low-cost 4K stereo underwater camera rig and open machine vision models
+that find, measure and classify scallops on the seabed, so fishers, scientists and communities can
+see what is down there without dredging it first.
 
-The ROV edge-deployment work is for pipeline validation, experimentation, and training-data collection, while building the platform for catch-mechanism testing and refining the real-time detection pipeline.
+🌐 **Website:** [fishingrov.com](https://fishingrov.com) · 🤗 **Models:** [huggingface.co/FishingROV](https://huggingface.co/FishingROV) · ✉️ fishingROV@gmail.com
 
-## Current Focus
+> **Status: early research prototype.** Results are provisional and summarised. This is not a
+> validated survey method or a stock assessment. Use the code as a starting point, not a finished product.
 
-- Convert public VIAME/DIVE scallop annotations into YOLO training labels.
-- Train and evaluate scallop detectors on the public St Andrews / NatureScot
-  Zenodo dataset.
-- Explore a two-stage edge pipeline: fast rectangular scout detector, then a
-  higher-resolution crop/mosaic detector for confirmation.
-- Convert suitable exported models to Rockchip RKNN for low-cost ROV computers.
-- Build a practical pseudo-labelling workflow for additional unlabelled survey
-  video, with human review of uncertain detections.
-- Deploy the ROV for data gathering, model refinement, and full 4K image processing.
+## What it does
 
-## Public Dataset
+A two-stage pipeline looks at seabed survey images:
 
-Primary public data source:
+1. a **detector** proposes every possible scallop;
+2. a **classifier** labels each crop **king**, **queen**, **dead** or **not a scallop**. The
+   "not a scallop" class teaches the pipeline what to reject.
 
-- Harlow, L., Ovchinnikova, K., & James, M. (2023). Data for Scallop
-  (Pecten maximus) Identification in Natural Marine Habitats: A NetHarn Model
-  Approach. Zenodo. https://doi.org/10.5281/zenodo.10156830
+Models propose and people decide: no label is accepted without a person checking it.
 
-Related paper:
+The same models are tuned for three jobs:
 
-- Harlow, L., Ovchinnikova, K., & James, M. (2025). Neural network-based
-  identification for scallops (Pecten maximus) in natural marine habitats.
-  PLOS ONE. https://doi.org/10.1371/journal.pone.0327824
+| Pipeline | Tuned for | Status |
+|---|---|---|
+| Pseudo-labelling of new footage | Recall (miss as few scallops as possible); people confirm or correct every proposal | Built, waiting for new footage |
+| Edge, on the vehicle | Small INT8 models on a low-cost Rockchip board | First high-speed INT8 models run on a Luckfox Aura (RV1126B) test board. Speed and accuracy need tuning on the real rig |
+| Stock assessment | F1 (balance of finding scallops and avoiding false alarms) | A possible future use only. It would need a properly validated, frozen model |
 
-The dataset and paper are CC-BY-4.0. This repository does not redistribute raw
-datasets, trained weights, or large model artifacts.
+## Progress so far
 
-## Repository Contents
+- **Detection score (F1): about half** on held-out test images, empty seabed included, with plenty
+  of room to improve. Test frames come from different survey stations from the training frames.
+  An earlier version of our public material showed higher scores measured only on frames containing
+  scallops, or on a random frame split that leaks near-identical video frames between training and
+  test. That was our mistake, and those numbers are withdrawn.
+- **100+ training runs across 7 model families:** YOLO, D-FINE, RF-DETR, Cascade R-CNN, SwinV2,
+  MobileNetV2 and vision-language models. None of the vision-language models we tested came close to
+  the trained cascade.
+- **Earlier models are public** on [Hugging Face](https://huggingface.co/FishingROV). Newer models
+  (the D-FINE + SwinV2 cascade and the edge pair) will follow once the data terms are clear and the
+  models are validated, as **safetensors and ONNX only**.
 
-- `docs/PROJECT_PROGRESS.md` - current work completed: training server,
-  dataset translation/augmentation, preliminary model results, Aura deployment,
-  and Hugging Face artifact posture.
-- `docs/MODEL_INDEX.md` - sanitized public summary of model families,
-  preliminary results, deployment status, and next architecture.
-- `docs/HUGGINGFACE_ARTIFACTS.md` - audit of public artifact-hosted datasets and
-  weights, including which ones are worth linking for early validation.
-- `scripts/zenodo_to_yolo.py` - convert Zenodo VIAME CSV annotations and frames
-  into a YOLO-style dataset.
-- `scripts/viame_to_yolo_composite.py` - convert VIAME annotations into labels
-  for a 640x640 RGB/depth composite frame.
-- `scripts/make_composite_frames.py` - build RGB/depth composite frames.
-- `scripts/generate_rect_scout_dataset.py` - remap a YOLO dataset into a fixed
-  rectangular scout input such as 512x288.
-- `scripts/convert_onnx_to_rknn.py` - convert ONNX models to RKNN for Rockchip
-  targets when RKNN Toolkit2 is available.
-- `docs/data/DATA_ACCESS.md` - public data access, attribution, and artifact
-  sharing guidance.
+The main limit is data: more labelled footage from more kinds of ground, especially commercially
+dredged ground. Phase 1 of the project (seeking funding) builds the 4K stereo rig and collects it.
+See the [website](https://fishingrov.com) for the roadmap.
 
-## What Is Not Included
+> *A note from David:* I'm not a machine vision specialist. These results are provisional and
+> summarised, and would benefit from professional or public scrutiny.
 
-- Raw survey video or images.
-- Training datasets or generated labels.
-- Model weights (`.pt`, `.onnx`, `.rknn`).
-- Private server paths, deployment keys, credentials, or local machine setup.
-- Operational dashboards and device-specific runtime files.
+## Repository contents
 
-## Status
+| Path | What it is |
+|---|---|
+| `scripts/zenodo_to_yolo.py` | Convert the Zenodo VIAME CSV annotations and frames into a YOLO-style dataset |
+| `scripts/viame_to_yolo_composite.py` | Convert VIAME annotations into labels for a 640×640 RGB/depth composite frame |
+| `scripts/make_composite_frames.py` | Build RGB/depth composite frames |
+| `scripts/generate_rect_scout_dataset.py` | Remap a YOLO dataset to a fixed rectangular scout input such as 512×288 |
+| `scripts/convert_onnx_to_rknn.py` | Convert ONNX models to RKNN for Rockchip boards (needs RKNN Toolkit2) |
+| `cascade_teacher_yolo_swin/` | Inference bundle for the earlier YOLO + SwinV2 cascade (weights on Hugging Face) |
+| `docs/MODEL_INDEX.md` | Model families tried, and their deployment status |
+| `docs/PROJECT_PROGRESS.md` | What has been built so far |
+| `docs/HUGGINGFACE_ARTIFACTS.md` | What is on Hugging Face, and under which licence |
+| `docs/data/DATA_ACCESS.md` | Data sources, attribution and our data rules |
 
-Early prototype with working dataset conversion, training, and Aura deployment
-experiments. Preliminary progress is summarized in `docs/PROJECT_PROGRESS.md`
-and `docs/MODEL_INDEX.md`. Use the code as a starting point, not as a finished
-stock-assessment product.
+**Not included:** survey video or images, training datasets, model weights, private paths,
+credentials or machine-specific setup. Large files live on Hugging Face, not in Git.
+
+## Data and credit
+
+FishingROV's models are trained on the openly published scallop dataset from UHI Shetland and the
+University of St Andrews, with its classes adapted for training:
+
+- Harlow L, Ovchinnikova K, James M (2023). *Data for Scallop (Pecten maximus) Identification in
+  Natural Marine Habitats: A NetHarn Model Approach.* Zenodo.
+  [doi:10.5281/zenodo.10156830](https://doi.org/10.5281/zenodo.10156830). CC BY 4.0.
+- Harlow L, Ovchinnikova K, James M (2025). *Neural network-based identification for scallops
+  (Pecten maximus) in natural marine habitats.* PLOS ONE.
+  [doi:10.1371/journal.pone.0327824](https://doi.org/10.1371/journal.pone.0327824). CC BY 4.0.
+
+The imagery in that dataset comes from NatureScot and Marine Scotland drop-down video surveys. Thank
+you to the authors for releasing the dataset under CC BY 4.0: that choice is the reason FishingROV
+could start again as an open project. **Credit does not imply endorsement** of FishingROV by any
+person or organisation named here. Full credits: [fishingrov.com/credits.html](https://fishingrov.com/credits.html).
+
+**Our data rule:** we only use outside footage shared under an open licence that can't be withdrawn
+(CC0 or CC BY 4.0), so anyone can build on the results, including commercially.
+
+## Licences
+
+- **Code** in this repository: [MIT](LICENSE).
+- **Models:** each Hugging Face card states its licence. Models trained with Ultralytics YOLO are
+  **AGPL-3.0** (Ultralytics' terms). Other weights follow their card and any upstream licence.
+- **Derived datasets:** CC BY 4.0, with attribution to the source dataset above.
+
+## Get involved
+
+We would like to hear from funders, fishers and skippers, researchers and agencies, and makers and
+volunteers, including anyone who can share openly licensed seabed footage or help check labels.
+Email **fishingROV@gmail.com**, or open an issue.

@@ -12,14 +12,18 @@ Primary source:
   (Pecten maximus) Identification in Natural Marine Habitats: A NetHarn Model
   Approach. Zenodo. https://doi.org/10.5281/zenodo.10156830
 
-The Zenodo record is licensed CC-BY-4.0. Follow the source dataset's license and
+The Zenodo record is licensed CC BY 4.0. Its imagery comes from NatureScot and
+Marine Scotland drop-down video surveys. Credit does not imply endorsement of
+FishingROV by the authors, their institutions or the survey bodies. Follow the source dataset's license and
 attribution requirements when creating derivative datasets, trained weights, or
 figures.
 
-## Additional NatureScot Footage
+## Other Footage
 
-Additional raw footage, metadata, or annotations should be requested from the
-relevant data owners or custodians before use or redistribution.
+FishingROV only uses outside footage, metadata or annotations shared under an
+open licence that can't be withdrawn: **CC0 or CC BY 4.0**. That keeps every
+result built on it free for anyone to use, including commercially. If you can
+share footage on those terms, please get in touch; we understand if you can't.
 
 Do not commit credentials, expiring links, private download URLs, or raw data to
 this repository.
@@ -31,6 +35,5 @@ can be shared publicly if they preserve CC-BY-4.0 attribution and clearly explai
 the transformations applied. For outreach, it is better to be transparent that
 these artifacts exist than to hide them.
 
-Use private or access-controlled artifact repositories for anything that includes
-non-public footage, unclear third-party terms, private transfer links, or partner
-data that has not been explicitly cleared for redistribution.
+Never publish anything built on footage without an open licence, unclear
+third-party terms or private transfer links.

@@ -1,5 +1,5 @@
 ---
-license: cc-by-4.0
+license: agpl-3.0
 library_name: ultralytics
 pipeline_tag: object-detection
 tags:
@@ -13,6 +13,12 @@ tags:
 
 # FishingROV Cascade Teacher Bundle (YOLO 1cls + SwinV2 384)
 
+> **Status: earlier FishingROV model, kept public for transparency (card updated 6 Dec 2026).**
+> It is not the current pipeline, and it is not a validated survey or stock-assessment tool.
+> Results are provisional; see [Results](#results). Weights are hosted on Hugging Face as `.pt`
+> files, which use Python pickle: load them only from the official FishingROV repository. Future
+> releases will be safetensors and ONNX only.
+
 Single-folder, repeatable bundle for FishingROV cascade feedback runs.
 
 - Detector: Chungus YOLO 1cls (`chungus_1cls_best.pt`)
@@ -21,6 +27,16 @@ Single-folder, repeatable bundle for FishingROV cascade feedback runs.
 - Outputs: VIAME CSV + DIVE JSON + attrs + run summary
 
 This bundle supersedes prior split usage of older 1cls detector + SwinV2-256 references for cascade testing.
+
+Detector geometry note:
+- The detector is a YOLO26x 1280 square model trained on left/right 1280 px panels.
+- Those panels overlap when split from 1080p frames so the crop preserves aspect ratio after scaling.
+- This keeps the cascade simple while still passing the detector crops to the classifier.
+
+Possible future improvement:
+- A larger rectangular detector that can consume the entire frame in one pass, for example 2364x1344.
+- That would reduce split-induced errors and simplify the cascade.
+- One key benefit of the current cascade is that it can pass 100% of the scallop pixels to the classifier even while consuming 4k frames, assuming the detector can be trained to trigger reliably above 0.1 confidence at its native resolution.
 
 ## Script arguments (quick reference)
 
@@ -173,47 +189,13 @@ If matching/merge behavior needs adjustment, update:
 If class balance or operating point differs, update:
 - `runtime.class_thresholds` (format: `king=...,queen=...,dead=...,not_a_scallop=...`)
 
-## Preliminary held-out cascade metrics
+## Results
 
-Status: **PRELIMINARY / NOT INDEPENDENTLY VERIFIED**.
-
-These are internal station-disjoint held-out metrics from the current pipeline experiment log and are provided for early feedback, not as a final benchmark.
-
-Held-out split: `scallop_lr_teacher_1280_v2_heldout_4cls` test subset.
-
-Detector stage for the comparison below is run at `conf=0.1`.
-
-Cascade decision rule used for these metrics:
-- per-class weighted normalized argmax on classifier softmax,
-- `argmax(softmax_prob[class] / class_threshold[class])`,
-- thresholds: `king=0.1, queen=0.7, dead=0.14, not_a_scallop=1.0`.
-
-| Metric | Value |
-| --- | --- |
-| King F1 | 0.541 |
-| Queen F1 | 0.773 |
-| Dead F1 | 0.459 |
-| Macro F1 (K/Q/D) | 0.591 |
-
-Reference source in project experiments log: EXP-2026-06-16-PIPELINE-CONF-0P1-NORMARGMAX.
-
-## Comparison context (same held-out split)
-
-| Source | king F1 | queen F1 | dead F1 | Macro F1 (K/Q/D) | Detector P | Detector R |
-| --- | --- | --- | --- | --- | --- | --- |
-| Cascade conf=0.1 + normalized weighted argmax (this card) | 0.541 | 0.773 | 0.459 | **0.591** | 0.649 | 0.660 |
-| Chungus 4cls detector-only baseline | 0.392 | 0.633 | 0.364 | **0.463** | 0.602 | 0.478 |
-
-Bundle default runtime config also uses detector `conf=0.1`.
-
-Global classifier-threshold sweep (matched detections, same run):
-- best global threshold: `0.35`
-- precision: `0.852`
-- recall: `0.992`
-- F1: `0.917`
-
-Interpretation caveat:
-- Cascade rows and detector-only rows answer different deployment questions. Treat this as deployment-oriented internal evidence, not an external benchmark claim.
+This card no longer quotes scores. The figures it used to show were measured on a held-out set with
+too few empty-seabed frames, which flatters precision, so they are withdrawn. FishingROV's current
+summary is on the website: a detection score (F1) of about half on held-out test images, empty
+seabed included. See [fishingrov.com](https://fishingrov.com). Treat any
+output of this bundle as a proposal for a person to check.
 
 ## HF weights
 
@@ -283,12 +265,38 @@ Optional explicit output directory (images):
 bash scripts/run_images.sh /path/to/images_dir /path/to/output_dir
 ```
 
-## Attribution & License
+## Import Into DIVE Desktop
 
-This model bundle is a derivative work based on the **University of St Andrews King Scallop dataset**.
-- Original DOI: [10.5281/zenodo.10156830](https://doi.org/10.5281/zenodo.10156830)
+The bundle exports a DIVE-ready JSON alongside the VIAME CSV. For the easiest desktop workflow:
 
-In accordance with the original dataset's terms, this derivative work is released under the **Creative Commons Attribution 4.0 International (CC-BY 4.0)** license. You are free to share and adapt this material, provided you give appropriate credit to the original authors and indicate if changes were made.
+1. Keep the source video and the cascade output folder together on your laptop.
+2. Open the raw video in DIVE Desktop.
+3. Import the generated `cascade_predictions.dive.json` from the same run folder.
+4. If you want to inspect or re-import the raw annotation source, the matching VIAME CSV is `cascade_predictions.viame.csv`.
 
-NatureScot attribution note:
-- FishingROV development context includes collaboration and field framing aligned with NatureScot fisheries/scallop-survey objectives. This bundle does not include proprietary NatureScot raw assets; it packages trained cascade weights and reproducible inference tooling derived from the attributed St Andrews source lineage that was sourced from NatureScot assets.
+Notes:
+- The detections are linked to the video by the source image/frame identifiers written into the CSV before conversion.
+- Folder name alone is not the key; the DIVE JSON is the safest import target for overlaying predictions on the matching video.
+- If you only have the VIAME CSV, it should still be tied to the same source video/frame stream, but the converted DIVE JSON is the recommended desktop import path.
+
+## Credits and data source
+
+Derived from the openly released dataset of the UHI Shetland and University of St Andrews scallop study:
+
+- Harlow L, Ovchinnikova K, James M (2023). *Data for Scallop (Pecten maximus) Identification in Natural Marine Habitats: A NetHarn Model Approach.* Zenodo. [doi:10.5281/zenodo.10156830](https://doi.org/10.5281/zenodo.10156830). CC BY 4.0.
+- Harlow L, Ovchinnikova K, James M (2025). *Neural network-based identification for scallops (Pecten maximus) in natural marine habitats.* PLOS ONE. [doi:10.1371/journal.pone.0327824](https://doi.org/10.1371/journal.pone.0327824).
+
+The images come from drop-down video surveys collected by NatureScot (then Scottish Natural Heritage) and Marine Scotland, in the EMFF-funded project *Engaging the Fishing Industry in Marine Environmental Survey and Monitoring* (Pasco et al. 2021, Scottish Marine and Freshwater Science Vol 12 No 3, [doi:10.7489/12365-1](https://doi.org/10.7489/12365-1)).
+
+**Changes made:** frames split into left/right panels, labels converted to YOLO format and adapted to king, queen, dead and not a scallop; detector and classifier trained on the derived data.
+
+FishingROV is an independent project. It uses this published data under its open licence. It is not a collaboration with, and is not endorsed by, the dataset authors, their institutions, NatureScot or Marine Scotland. Credit here does not imply endorsement.
+
+## Licence
+
+Two sets of terms apply (updated 28 Nov 2026; earlier versions of this card listed CC BY 4.0 only):
+
+- **Model weights and code: AGPL-3.0.** The detector weights (`chungus_1cls_best.pt`) were trained with Ultralytics YOLO, so treat the bundle as AGPL-3.0. The SwinV2 classifier (`swinv2_384_best.pt`) is built with timm (Apache-2.0) from ImageNet-pretrained weights; ImageNet's terms are for research use, and whether they carry through to fine-tuned weights is unclear. Ultralytics states that "All Ultralytics YOLO trained models fall under the AGPL-3.0 License by default" ([ultralytics.com/license](https://www.ultralytics.com/license)). Use in closed-source or proprietary products needs an Ultralytics Enterprise licence.
+- **Training data: CC BY 4.0.** Any reuse must keep the attribution in *Credits and data source* above.
+
+This is a plain-language summary, not legal advice.
