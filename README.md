@@ -10,6 +10,10 @@ see what is down there without dredging it first.
 
 > **Status: early research prototype.** Results are provisional and summarised. This is not a
 > validated survey method or a stock assessment. Use the code as a starting point, not a finished product.
+>
+> **Under review:** we are checking our latest code and results for repeatability and accuracy. The
+> code for the newest pipeline, and a step-by-step way to check our results from public data, will be
+> added here once that review is done. Comments and corrections are welcome: fishingROV@gmail.com.
 
 ## What it does
 
@@ -39,9 +43,10 @@ There are three pipelines, each with its own models and settings for its job:
 - **100+ training runs across 7 model families:** YOLO, D-FINE, RF-DETR, Cascade R-CNN, SwinV2,
   MobileNetV2 and vision-language models. None of the vision-language models we tested came close to
   the trained cascade.
-- **Earlier models are public** on [Hugging Face](https://huggingface.co/FishingROV). Newer models
-  (the D-FINE + SwinV2 cascade and the edge pair) will follow once the data terms are clear and the
-  models are validated, as **safetensors and ONNX only**.
+- **Models are public** on [Hugging Face](https://huggingface.co/FishingROV). The current D-FINE +
+  SwinV2 cascade is [scallop-cascade-v1](https://huggingface.co/FishingROV/scallop-cascade-v1)
+  (safetensors and ONNX only). It is released so people can check our work: **the detector weights'
+  licence terms are unclear**, so read its card before using them. The edge pair will follow.
 
 The main limit is data: more labelled footage from more kinds of ground, especially commercially
 dredged ground. Phase 1 of the project (seeking funding) builds the 4K stereo rig and collects it.
