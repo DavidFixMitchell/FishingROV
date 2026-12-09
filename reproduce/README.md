@@ -36,7 +36,7 @@ Our own full rerun with the public files gave object F1 0.4828 again (K/Q/D macr
 
 **Read before quoting:** it is a provisional result on one public dataset, scored against our own reviewed
 labels, with small samples (12 Test stations; a 95% station-resampled interval of 0.40 to 0.56).
-`LABELS_AND_EVALUATION.md` in the labels repository sets out how our labels differ from the originals,
+[`LABELS_AND_EVALUATION.md`](https://huggingface.co/datasets/FishingROV/scallop_reviewed_labels_v1/blob/main/LABELS_AND_EVALUATION.md) in the labels repository sets out how our labels differ from the originals,
 the estimated label errors and our own mistakes.
 
 Licence: these scripts are MIT. The detector weights they run have unclear licence terms; see the model

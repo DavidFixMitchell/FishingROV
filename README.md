@@ -39,6 +39,8 @@ There are three pipelines, each with its own models and settings for its job:
   stations from the training frames. It's provisional: scored against our own reviewed labels, with
   small samples (95% interval about 0.40 to 0.56). **Anyone can check it** with [`reproduce/`](reproduce/)
   and our [reviewed labels](https://huggingface.co/datasets/FishingROV/scallop_reviewed_labels_v1).
+  How our labels differ from the originals, the estimated label errors, the small samples and our own
+  mistakes are set out in [LABELS_AND_EVALUATION.md](https://huggingface.co/datasets/FishingROV/scallop_reviewed_labels_v1/blob/main/LABELS_AND_EVALUATION.md). Please read it before quoting the number.
   An earlier version of our public material showed higher scores measured only on frames containing
   scallops, or on a random frame split that leaks near-identical video frames between training and
   test. That was our mistake, and those numbers are withdrawn.
