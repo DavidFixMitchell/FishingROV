@@ -11,9 +11,8 @@ see what is down there without dredging it first.
 > **Status: early research prototype.** Results are provisional and summarised. This is not a
 > validated survey method or a stock assessment. Use the code as a starting point, not a finished product.
 >
-> **Under review:** we are checking our latest code and results for repeatability and accuracy. The
-> code for the newest pipeline, and a step-by-step way to check our results from public data, will be
-> added here once that review is done. Comments and corrections are welcome: fishingROV@gmail.com.
+> **Please check our work:** [`reproduce/`](reproduce/) reproduces our headline result from public data.
+> Independent review is welcome, and we'll publish corrections: fishingROV@gmail.com.
 
 ## What it does
 
@@ -35,8 +34,11 @@ There are three pipelines, each with its own models and settings for its job:
 
 ## Progress so far
 
-- **Detection score (F1): about 50%** on held-out test images, empty seabed included, with plenty
-  of room to improve. Test frames come from different survey stations from the training frames.
+- **Detection score: object F1 0.48** (0.4828) on all 5,642 held-out test images of the public dataset,
+  empty seabed included, with plenty of room to improve. Test frames come from different survey
+  stations from the training frames. It's provisional: scored against our own reviewed labels, with
+  small samples (95% interval about 0.40 to 0.56). **Anyone can check it** with [`reproduce/`](reproduce/)
+  and our [reviewed labels](https://huggingface.co/datasets/FishingROV/scallop_reviewed_labels_v1).
   An earlier version of our public material showed higher scores measured only on frames containing
   scallops, or on a random frame split that leaks near-identical video frames between training and
   test. That was our mistake, and those numbers are withdrawn.
@@ -59,6 +61,7 @@ See the [website](https://fishingrov.com) for the roadmap.
 
 | Path | What it is |
 |---|---|
+| `reproduce/` | **Check our work:** scripts that reproduce the Test result (object F1 0.4828) from public data. See its README |
 | `scripts/zenodo_to_yolo.py` | Convert the Zenodo VIAME CSV annotations and frames into a YOLO-style dataset |
 | `scripts/viame_to_yolo_composite.py` | Convert VIAME annotations into labels for a 640×640 RGB/depth composite frame |
 | `scripts/make_composite_frames.py` | Build RGB/depth composite frames |
