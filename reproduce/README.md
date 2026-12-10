@@ -37,6 +37,9 @@ python reproduce/reproduce_test_v1.py --jpg-root zenodo_scallop_JPG \
 Our own full rerun with the public files gave object F1 0.4828 again (K/Q/D macro F1 0.4520 against
 0.4535 in the reference run).
 
+**How the settings were chosen:** the tuning that produced `operating_point.json`, with a check that
+re-runs it in about 30 seconds on CPU, is in [`tuning/`](https://huggingface.co/FishingROV/scallop-cascade-v1/tree/main/tuning) in the model repository.
+
 **Read before quoting:** it is a provisional result on one public dataset, scored against our own reviewed
 labels, with small samples (12 Test stations; a 95% station-resampled interval of 0.40 to 0.56).
 [`LABELS_AND_EVALUATION.md`](https://huggingface.co/datasets/FishingROV/scallop_reviewed_labels_v1/blob/main/LABELS_AND_EVALUATION.md) in the labels repository sets out how our labels differ from the originals,
