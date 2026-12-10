@@ -12,6 +12,9 @@ pip install -r reproduce/requirements.txt huggingface_hub
 hf download FishingROV/scallop-cascade-v1 --local-dir cascade                      # models, settings, saved outputs
 hf download FishingROV/scallop_reviewed_labels_v1 --repo-type dataset --local-dir labels   # reviewed labels
 # and the images: Zenodo doi:10.5281/zenodo.10156830 ("Test files"), for route B only
+# or, for route B, the checked JPG copy (skips the Zenodo download and zenodo_to_jpg.py):
+hf download FishingROV/scallop_zenodo_jpg_reviewed_v1 --repo-type dataset --include "images/Test files/*" --local-dir zenodo_jpg
+#   then use --jpg-root zenodo_jpg/images
 ```
 
 **A. Re-score our saved outputs** (seconds, any computer):
